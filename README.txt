@@ -20,6 +20,21 @@ Detector carries the whole kit.
 
 Nothing leaves the device. This page makes no network calls.
 
+TESTERS WANTED — COME TEST IT AND WORK ON IT WITH ME
+Captain Rick is opening this project up. Download the demo,
+run the EMF meter, and put it through its paces — then come
+back and tell us what you found:
+
+- Found something odd, a bug, or a reading that doesn't look
+  right? Open an Issue and report what you find.
+- Want to work on it with me? Pull requests are welcome —
+  fork it, make it better, and send it back. We build in the
+  open here.
+- Start with TESTING.md: how to run it and what to test.
+
+This is an invitation from Captain Rick himself: test it,
+break it, help build it. AARPOTECH thanks you.
+
 Licensed under the AARPOTECH Attribution License — see
 LICENSE.txt. The AARPOTECH name rides on the work.
 
