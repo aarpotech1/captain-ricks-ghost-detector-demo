@@ -18,7 +18,19 @@ recorder, no sound or word libraries, no dictionary, no night
 vision, no Bible. The full build of Captain Rick's Ghost
 Detector carries the whole kit.
 
-Nothing leaves the device. This page makes no network calls.
+Nothing leaves the device. This page makes no network calls on
+its own — the only call is the one you tap: CHECK FOR UPDATES
+asks GitHub about newer builds.
+
+UPDATES
+The panel carries an UPDATES box with this program's own links
+(the demo repo above, its releases page, the README and
+TESTING.md) and a CHECK FOR UPDATES button that asks GitHub
+whether a newer build is posted. It runs in every modern
+browser — Chrome, Edge, Firefox, Safari. Where a browser does
+not expose the magnetometer (notably iPhone Safari and
+Firefox), the panel says so plainly and offers the labeled
+SIMULATED sweep.
 
 TESTERS WANTED — COME TEST IT AND WORK ON IT WITH ME
 Captain Rick is opening this project up. Download the demo,

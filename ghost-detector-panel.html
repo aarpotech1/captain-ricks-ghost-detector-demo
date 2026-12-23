@@ -71,6 +71,15 @@
   .lights i.l4.on{background:#ff9f2e;box-shadow:0 0 12px #ff9f2e}
   .lights i.l5.on{background:#ff3b30;box-shadow:0 0 14px #ff3b30}
   .lights-lbl{text-align:center;font-size:10px;letter-spacing:.25em;color:#8b968c;margin-top:5px}
+  .lib{margin-top:16px;background:#0a0f0b;border:1px solid var(--edge);border-radius:8px;padding:12px 14px}
+  .lib h2{margin:0 0 6px;font-size:13px;letter-spacing:.25em;color:#8b968c}
+  .lib .note{font-size:12px;line-height:1.6;color:#a7b3a7}
+  .lib .note b{color:var(--amber);letter-spacing:.12em}
+  a.btnlink{font-family:var(--mono);font-size:13px;letter-spacing:.12em;cursor:pointer;
+         background:#2b3036;color:var(--ink);border:1px solid var(--edge);border-radius:8px;
+         padding:11px 14px;flex:1 1 140px;text-align:center;text-decoration:none;display:block}
+  a.btnlink:active{transform:translateY(1px)}
+  #updStat{font-size:12px;color:#8b968c;margin-top:8px;min-height:1.3em;line-height:1.55}
 </style>
 </head>
 <body>
@@ -137,6 +146,24 @@
     </div>
   </div>
 
+
+  <div class="lib" id="updatesBox">
+    <h2>UPDATES — THIS PROGRAM'S OWN LINKS</h2>
+    <div class="note">THIS COPY: <b id="gdVer">CAPTAIN RICK'S GHOST DETECTOR — DEMO (EMF METER ONLY)</b><br>
+    The program lives on GitHub. Testers are wanted — test it and work on it
+    with us; TESTING.md in the repo says what to test.</div>
+    <div class="btns">
+      <a class="btnlink" href="https://github.com/aarpotech1/captain-ricks-ghost-detector-demo" target="_blank" rel="noopener">DEMO REPO — PUBLIC</a>
+      <a class="btnlink" href="https://github.com/aarpotech1/captain-ricks-ghost-detector-demo/releases" target="_blank" rel="noopener">RELEASES PAGE</a>
+      <a class="btnlink" href="https://github.com/aarpotech1/captain-ricks-ghost-detector-demo#readme" target="_blank" rel="noopener">README</a>
+      <a class="btnlink" href="https://github.com/aarpotech1/captain-ricks-ghost-detector-demo/blob/main/TESTING.md" target="_blank" rel="noopener">TESTING.md — TEST IT WITH US</a>
+    </div>
+    <div class="btns">
+      <button class="primary" id="btnUpdCheck">CHECK FOR UPDATES</button>
+      <a class="btnlink" id="btnUpdGet" href="https://github.com/aarpotech1/captain-ricks-ghost-detector-demo" target="_blank" rel="noopener" style="display:none">GET THE NEW BUILD</a>
+    </div>
+    <div id="updStat">Update check idle. CHECK FOR UPDATES asks GitHub whether a newer build is posted — the only network call this page makes, and only when you tap it.</div>
+  </div>
   <div class="honest">
     <b>HONEST LIMITS, STATED PLAIN:</b><br>
     This instrument reads the magnetometer already inside this device, through the
@@ -150,7 +177,9 @@
     This DEMO carries the EMF meter only — no spirit box, no recorder,
     no sound or word libraries, no dictionary, no night vision, no Bible.
     The full build of Captain Rick's Ghost Detector carries the whole kit.<br>
-    Nothing leaves this device. This page makes no network calls.
+    Nothing leaves this device. This page makes no network calls on its own —
+    the only call is the one you tap: CHECK FOR UPDATES asks GitHub about
+    newer builds.
   </div>
 </div>
 
@@ -335,11 +364,16 @@ function startSensor(){
   };
   /* Chrome gates the sensor behind the 'magnetometer' permission — ask plainly. */
   if (navigator.permissions && navigator.permissions.query){
-    navigator.permissions.query({ name: 'magnetometer' }).then(function(res){
-      if (res.state === 'denied'){
-        sensorFail('Magnetometer permission is denied for this page in the browser settings.');
-      } else begin();
-    }).catch(function(){ begin(); });
+    var pq = null;
+    try { pq = navigator.permissions.query({ name: 'magnetometer' }); }
+    catch(e){ pq = null; } /* some browsers throw on sensor names they do not know */
+    if (pq && typeof pq.then === 'function'){
+      pq.then(function(res){
+        if (res.state === 'denied'){
+          sensorFail('Magnetometer permission is denied for this page in the browser settings.');
+        } else begin();
+      }).catch(function(){ begin(); });
+    } else begin();
   } else begin();
   startCompass();
 }
@@ -457,5 +491,85 @@ window.GDFieldFeed = function(mag, delta, sim){
     els[i].className = 'l'+(i+1) + (mag >= th[i] ? ' on' : '');
 };
 </script>
+
+<script>
+'use strict';
+/* ================= UPDATES — this program's own update links =================
+   Added 2026-12-23 at Captain Rick's word: "Give it all links to
+   update itself." The panel carries its build stamp; CHECK FOR
+   UPDATES asks the public GitHub API (no key needed) about the
+   public demo repo — first its latest release, then its newest
+   commit — and compares with this copy's stamp. This check is the
+   ONLY network call the page makes, and only when the button is
+   tapped. The links above it work whether or not the check can. */
+var GD_BUILD = { name: "CAPTAIN RICK'S GHOST DETECTOR — DEMO (EMF METER ONLY)", version: '1.1', built: '2026-12-23T17:25:00Z' };
+var GD_REPO_API = 'https://api.github.com/repos/aarpotech1/captain-ricks-ghost-detector-demo';
+var GD_REPO_URL = 'https://github.com/aarpotech1/captain-ricks-ghost-detector-demo';
+function gdUpdStat(t){ var el = document.getElementById('updStat'); if (el) el.textContent = t; }
+function gdUpdNewer(what, whenISO, url){
+  gdUpdStat('A NEWER BUILD IS POSTED — ' + what + ', ' + new Date(whenISO).toLocaleString() +
+    '. This copy was built ' + new Date(GD_BUILD.built).toLocaleString() + '. Tap GET THE NEW BUILD to fetch it.');
+  var b = document.getElementById('btnUpdGet');
+  if (b){ b.href = url; b.style.display = 'block'; }
+}
+function gdCheckUpdates(){
+  var btn = document.getElementById('btnUpdCheck');
+  if (btn) btn.disabled = true;
+  var done = function(){ if (btn) btn.disabled = false; };
+  var fail = function(){
+    gdUpdStat('The update check could not reach GitHub from this browser (offline, blocked, or GitHub is rate-limiting anonymous checks). Nothing is wrong with this copy — the links above still work, and the releases page shows the newest build.');
+    done();
+  };
+  gdUpdStat('Checking GitHub for a newer build\u2026');
+  if (typeof fetch === 'undefined'){ fail(); return; }
+  var hdr = { headers: { 'Accept': 'application/vnd.github+json' } };
+  fetch(GD_REPO_API + '/releases/latest', hdr).then(function(r){
+    if (r.status === 404) return null; /* no releases yet — compare commits instead */
+    if (!r.ok) throw new Error('releases HTTP ' + r.status);
+    return r.json();
+  }).then(function(rel){
+    if (rel && rel.tag_name){
+      var tagVer = String(rel.tag_name).replace(/^v/i, '');
+      if (tagVer !== GD_BUILD.version && rel.published_at &&
+          new Date(rel.published_at).getTime() > new Date(GD_BUILD.built).getTime()){
+        gdUpdNewer('release ' + rel.tag_name, rel.published_at,
+                   rel.html_url || (GD_REPO_URL + '/releases'));
+      } else {
+        gdUpdStat('You\'re current — the latest release is ' + rel.tag_name +
+          ' and this copy is v' + GD_BUILD.version + ', built ' +
+          new Date(GD_BUILD.built).toLocaleString() + '.');
+      }
+      done();
+      return null;
+    }
+    return fetch(GD_REPO_API + '/commits?per_page=1', hdr).then(function(r){
+      if (!r.ok) throw new Error('commits HTTP ' + r.status);
+      return r.json();
+    }).then(function(list){
+      var c = list && list[0];
+      if (!c || !c.commit || !c.commit.committer){
+        gdUpdStat('GitHub answered but listed nothing to compare — the releases page link above shows the newest build.');
+        done(); return;
+      }
+      var when = c.commit.committer.date;
+      var builtMs = new Date(GD_BUILD.built).getTime();
+      if (new Date(when).getTime() > builtMs + 3600000){
+        gdUpdNewer('newest commit ' + String(c.sha || '').slice(0, 7), when, GD_REPO_URL);
+      } else {
+        gdUpdStat('You\'re current — this copy was built ' + new Date(GD_BUILD.built).toLocaleString() +
+          '; the newest activity on GitHub is ' + new Date(when).toLocaleString() + ' — no newer build posted.');
+      }
+      done();
+    });
+  }).catch(fail);
+}
+(function(){
+  var v = document.getElementById('gdVer');
+  if (v) v.textContent = GD_BUILD.name + ' v' + GD_BUILD.version + ' \u00b7 BUILT ' + new Date(GD_BUILD.built).toLocaleString();
+  var b = document.getElementById('btnUpdCheck');
+  if (b) b.addEventListener('click', gdCheckUpdates);
+})();
+</script>
+
 </body>
 </html>
