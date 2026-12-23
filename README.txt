@@ -1,22 +1,24 @@
-CAPTAIN RICK'S GHOST DETECTOR — by AARPOTECH
+CAPTAIN RICK'S GHOST DETECTOR — DEMO — by AARPOTECH
 
-An EMF detector for the room you're standing in, with a ghost
-radar. One self-contained panel — no network calls, nothing
-leaves the device.
+The free demo: the EMF meter only.
 
-HOW IT WORKS
+WHAT IT DOES
 On a device whose browser exposes the magnetometer (Generic
-Sensor API), it reads the real magnetic field: total strength
-in microtesla, a segmented meter, a CALIBRATE button that sets
-the room's resting baseline, and spike events logged with time,
-peak strength, and bearing. Each event plots a blip on the
-ghost radar sweep. Where the browser does not expose the sensor
-(notably iPhone Safari), the panel says so plainly and offers a
-clearly labeled SIMULATED sweep — never passed off as readings.
+Sensor API), this panel reads the real magnetic field: total
+strength in microtesla, a segmented meter, the classic 5-light
+EMF scale, a CALIBRATE button that sets the room's resting
+baseline, and spike events logged with time, peak strength, and
+bearing. Each event plots a blip on the ghost radar sweep.
+Where the browser does not expose the sensor (notably iPhone
+Safari), the panel says so plainly and offers a clearly labeled
+SIMULATED sweep — never passed off as readings.
 
-WHAT'S IN THE PACKAGE
-DEMO (public): the panel — ghost-detector-panel.html.
-FULL (private): the panel plus the build notes.
+This DEMO carries the EMF meter only — no spirit box, no
+recorder, no sound or word libraries, no dictionary, no night
+vision, no Bible. The full build of Captain Rick's Ghost
+Detector carries the whole kit.
+
+Nothing leaves the device. This page makes no network calls.
 
 Licensed under the AARPOTECH Attribution License — see
 LICENSE.txt. The AARPOTECH name rides on the work.

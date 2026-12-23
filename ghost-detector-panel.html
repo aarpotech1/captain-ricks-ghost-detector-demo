@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CAPTAIN RICK'S GHOST DETECTOR — AARPOTECH</title>
+<title>CAPTAIN RICK'S GHOST DETECTOR — DEMO (EMF METER ONLY) — AARPOTECH</title>
 <style>
   :root{
     --steel:#1a1d20; --steel2:#23272c; --edge:#3a4046;
@@ -63,6 +63,14 @@
   .honest{margin-top:16px;border:1px solid var(--edge);border-radius:8px;padding:10px 12px;
           font-size:12px;line-height:1.6;color:#a7b3a7;background:#101312}
   .honest b{color:var(--amber);letter-spacing:.15em}
+  .lights{display:flex;gap:8px;justify-content:center;margin-top:12px}
+  .lights i{width:30px;height:30px;border-radius:50%;background:#141816;border:1px solid #222}
+  .lights i.l1.on{background:#39d353;box-shadow:0 0 12px #39d353}
+  .lights i.l2.on{background:#7dff9a;box-shadow:0 0 12px #7dff9a}
+  .lights i.l3.on{background:#ffd93b;box-shadow:0 0 12px #ffd93b}
+  .lights i.l4.on{background:#ff9f2e;box-shadow:0 0 12px #ff9f2e}
+  .lights i.l5.on{background:#ff3b30;box-shadow:0 0 14px #ff3b30}
+  .lights-lbl{text-align:center;font-size:10px;letter-spacing:.25em;color:#8b968c;margin-top:5px}
 </style>
 </head>
 <body>
@@ -70,6 +78,7 @@
   <div class="plate">
     <h1>CAPTAIN RICK'S GHOST DETECTOR</h1>
     <div class="sub">EMF FIELD WATCH &middot; AARPOTECH</div>
+    <div class="sub" style="color:var(--amber);margin-top:5px">DEMO — EMF METER ONLY</div>
   </div>
 
   <div class="lamp-row">
@@ -106,6 +115,10 @@
     </div>
   </div>
 
+
+  <div class="lights" id="emfLights"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i></div>
+  <div class="lights-lbl">CLASSIC EMF LIGHT SCALE — RUNS OFF THE TOTAL FIELD READING ABOVE</div>
+
   <div class="btns">
     <button class="primary" id="btnStart">START SENSOR</button>
     <button id="btnCal" disabled>CALIBRATE (3s)</button>
@@ -134,6 +147,9 @@
     magnetometer readings to web pages at all — on such a device this panel will say
     so, and the only sweep available is DEMO SWEEP, which is simulated and labeled
     SIMULATED wherever it appears. Simulated data is never presented as a reading.<br>
+    This DEMO carries the EMF meter only — no spirit box, no recorder,
+    no sound or word libraries, no dictionary, no night vision, no Bible.
+    The full build of Captain Rick's Ghost Detector carries the whole kit.<br>
     Nothing leaves this device. This page makes no network calls.
   </div>
 </div>
@@ -217,6 +233,7 @@ function processField(x, y, z, sim){
     brg = bearingOf(x - baseline.x, y - baseline.y);
   }
   last = {x:x, y:y, z:z, mag:mag, delta:delta};
+  if (window.GDFieldFeed) window.GDFieldFeed(mag, delta, sim);
 
   $('totalUt').textContent = fmt(mag,1);
   $('axX').textContent = fmt(x,1);
@@ -428,6 +445,17 @@ $('btnClear').addEventListener('click', function(){
   $('log').innerHTML = '<li class="none">Log cleared. A spike of +12 &micro;T or more over baseline counts as one event — counted, never declared.</li>';
   $('brgLine').textContent = 'GHOST RADAR — no events yet';
 });
+</script>
+<script>
+'use strict';
+/* DEMO — EMF light scale driver only. The full build carries the
+   whole tool belt; this demo carries the EMF meter alone. */
+window.GDFieldFeed = function(mag, delta, sim){
+  var els = document.getElementById('emfLights').children;
+  var th = [20, 30, 50, 80, 120];
+  for (var i=0;i<5;i++)
+    els[i].className = 'l'+(i+1) + (mag >= th[i] ? ' on' : '');
+};
 </script>
 </body>
 </html>
